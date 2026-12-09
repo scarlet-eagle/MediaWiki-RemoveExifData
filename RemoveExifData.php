@@ -3,7 +3,7 @@
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Shell\Shell;
 
-class StripExifGPSDataHooks {
+class RemoveExifDataHooks {
     public static function onUploadComplete( UploadBase $upload_base ) {
     	$file = $upload_base->getLocalFile();
     	if ( !$file || !$file->exists() ) {
@@ -32,7 +32,10 @@ class StripExifGPSDataHooks {
         // exiftool must be installed - apt install libimage-exiftool-perl
 		$cmd = Shell::command(
 	    	'exiftool',
-	    	'-gps:all=',
+	    	'-all=',
+            '-TagsFromFile',
+            '@',
+            '-ColorSpaceTags',
 	    	'-overwrite_original',
 	    	$path
 		)->restrict( Shell::RESTRICT_DEFAULT );
@@ -40,7 +43,7 @@ class StripExifGPSDataHooks {
 		$ret = $result->getExitCode();
     	
         if ($ret === 0) {
-    	    //Remove GPS metadata from displaying on File: page
+    	    //Remove metadata from displaying on File: page
     	    $file->upgradeRow();
     	}
     	
